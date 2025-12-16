@@ -36,11 +36,6 @@
 #define MICROPY_CONFIG_ROM_LEVEL (MICROPY_CONFIG_ROM_LEVEL_BASIC_FEATURES)
 #endif
 
-// Usually passed from Makefile
-#ifndef MICROPY_HEAP_SIZE
-#define MICROPY_HEAP_SIZE (16 * 1024)
-#endif
-
 // We can't guarantee object layout of nlr code so use long jump by default.
 #define MICROPY_NLR_THUMB_USE_LONG_JUMP (1)
 

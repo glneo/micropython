@@ -82,7 +82,9 @@ int mp_irq_dispatch(mp_obj_t handler, mp_obj_t parent, bool ishard) {
             // prevent any scheduled callbacks from running, and lock the GC to
             // prevent any memory allocations.
             mp_sched_lock();
+            #if MICROPY_ENABLE_GC
             gc_lock();
+            #endif
             nlr_buf_t nlr;
             if (nlr_push(&nlr) == 0) {
                 mp_call_function_1(handler, parent);
@@ -92,7 +94,9 @@ int mp_irq_dispatch(mp_obj_t handler, mp_obj_t parent, bool ishard) {
                 mp_obj_print_exception(MICROPY_ERROR_PRINTER, MP_OBJ_FROM_PTR(nlr.ret_val));
                 result = -1;
             }
+            #if MICROPY_ENABLE_GC
             gc_unlock();
+            #endif
             mp_sched_unlock();
 
             #if MICROPY_STACK_CHECK && MICROPY_STACK_SIZE_HARD_IRQ > 0

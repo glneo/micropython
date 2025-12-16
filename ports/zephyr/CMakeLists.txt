@@ -113,15 +113,6 @@ endif()
 
 list(TRANSFORM MICROPY_SOURCE_LIB PREPEND ${MICROPY_DIR}/lib/)
 
-set(MICROPY_SOURCE_QSTR
-    ${MICROPY_SOURCE_PY}
-    ${MICROPY_SOURCE_EXTMOD}
-    ${MICROPY_SOURCE_SHARED}
-    ${MICROPY_SOURCE_DRIVERS}
-    ${MICROPY_SOURCE_LIB}
-    ${MICROPY_SOURCE_PORT}
-)
-
 zephyr_get_include_directories_for_lang(C includes)
 zephyr_get_system_include_directories_for_lang(C system_includes)
 zephyr_get_compile_definitions_for_lang(C definitions)
@@ -129,11 +120,26 @@ zephyr_get_compile_options_for_lang(C options)
 
 set(MICROPY_CPP_FLAGS_EXTRA ${includes} ${system_includes} ${definitions} ${options})
 
+set(LV_CONF_DIR ${MICROPY_INC_CORE} ${MICROPY_PORT_DIR} ${CMAKE_BINARY_DIR})
+
+include(${MICROPY_DIR}/py/usermod.cmake)
+
+set(MICROPY_SOURCE_QSTR
+    ${MICROPY_SOURCE_PY}
+    ${MICROPY_SOURCE_EXTMOD}
+    ${MICROPY_SOURCE_USERMOD}
+    ${MICROPY_SOURCE_SHARED}
+    ${MICROPY_SOURCE_DRIVERS}
+    ${MICROPY_SOURCE_LIB}
+    ${MICROPY_SOURCE_PORT}
+)
+
 zephyr_library_named(${MICROPY_TARGET})
 
 zephyr_library_include_directories(
     ${MICROPY_INC_CORE}
     ${MICROPY_PORT_DIR}
+    ${MICROPY_INC_USERMOD}
     ${CMAKE_CURRENT_BINARY_DIR}
 )
 
@@ -144,7 +150,6 @@ zephyr_library_compile_options(
 zephyr_library_compile_definitions(
     NDEBUG
     MP_CONFIGFILE=<${CONFIG_MICROPY_CONFIGFILE}>
-    MICROPY_HEAP_SIZE=${CONFIG_MICROPY_HEAP_SIZE}
     FFCONF_H=\"${MICROPY_OOFATFS_DIR}/ffconf.h\"
     MICROPY_VFS_FAT=$<BOOL:${CONFIG_MICROPY_VFS_FAT}>
     MICROPY_VFS_LFS1=$<BOOL:${CONFIG_MICROPY_VFS_LFS1}>
@@ -153,6 +158,8 @@ zephyr_library_compile_definitions(
 
 zephyr_library_sources(${MICROPY_SOURCE_QSTR})
 zephyr_library_link_libraries(kernel)
+
+zephyr_library_link_libraries(usermod)
 
 include(${MICROPY_DIR}/py/mkrules.cmake)
 
